@@ -4,6 +4,10 @@ from .serializers import RegisterSerializers, LoginSerilaizers
 from rest_framework.response import Response
 from rest_framework.permissions import AllowAny
 from rest_framework_simplejwt.tokens import RefreshToken
+from apps.accounts.tasks import send_otp_email
+
+send_otp_email.delay(user.email, otp_code)
+
 class RegisterView(APIView):
     permission_classes = [AllowAny]
 

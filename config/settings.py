@@ -152,3 +152,12 @@ CELERY_TIMEZONE = 'Asia/Tashkent'
 CELERY_BEAT_SCHEDULER = 'django_celery_beat.schedulers:DatabaseScheduler'
 
 INSTALLED_APPS += ['django_celery_beat']
+
+from celery.schedules import crontab
+
+CELERY_BEAT_SCHEDULE = {
+    'check-deadlines-every-day': {
+        'task': 'apps.task.tasks.check_upcoming_deadlines',
+        'schedule': crontab(hour=9, minute=0),  # har kuni ertalab 9:00 da
+    },
+}

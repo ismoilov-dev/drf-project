@@ -1,10 +1,8 @@
 from rest_framework import serializers
 import random
 from django.core.cache import cache
-from django.core.mail import send_mail
-from django.conf import settings
 from .models import CustomUser
-
+from apps.accounts.tasks import send_otp_email
 
 class RegisterSerializers(serializers.ModelSerializer):
     email = serializers.EmailField()
@@ -22,15 +20,9 @@ class RegisterSerializers(serializers.ModelSerializer):
     
         otp = str(random.randint(100000, 999999))
 
-        cache.set(f"user_email:{user.email}", otp, timeout=300)
+        cache.set(f"otp:{user.email}", otp, timeout=300)
 
-        send_mail(
-            subject='Yout OTP code',
-            message=f'Sizning Opt codeingiz: {otp}',
-            from_email=settings.EMAIL_HOST_USER,
-            recipient_list=[user.email],
-            fail_silently=False
-        )
+        send_otp_email.delay(user.email, otp)
 
         return user
 
@@ -47,14 +39,14 @@ class LoginSerilaizers(serializers.Serializer):
         except CustomUser.DoesNotExist:
             raise serializers.ValidationError("Bu email database da yuq! ")
         
-        cache_key = f"user_email_{email}"
+        cache_key = f"otp:{email}"
         saved_otp = cache.get(cache_key)
 
         if saved_otp is None:
-            serializers.ValidationError("Invalid OTP")
+            raise serializers.ValidationError("OTP muddati tugagan yoki topilmadi")
 
         if saved_otp != otp:
-            serializers.ValidationError("Siz kiritgan otp va emailga yuborilgan otp bir biriga teng emas! ")
+            raise serializers.ValidationError("OTP noto'g'ri")
         attrs['user'] = user
         return attrs
     
@@ -62,5 +54,5 @@ class LoginSerilaizers(serializers.Serializer):
         user = self.validated_data.get('user')
         user.is_active = True
         user.save()
-        cache.delete(f"user_email_{user.email}")
+        cache.delete(f"otp:{user.email}")
         return user

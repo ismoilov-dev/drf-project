@@ -1,10 +1,11 @@
 from datetime import timedelta
 from pathlib import Path
+from decouple import config
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-SECRET_KEY = 'django-insecure-=+qic0r49u8-2g(^g-v#317_=zoz93&+iz1$w$*=5zf52erh73'
+SECRET_KEY = config('SECRET_KEY')
 
 DEBUG = True
 
@@ -135,14 +136,14 @@ EMAIL_HOST = 'smtp.gmail.com'          # Change to your provider's SMTP server
 EMAIL_PORT = 587                       # 587 for TLS, 465 for SSL
 EMAIL_USE_TLS = True                   
 EMAIL_USE_SSL = False                  
-EMAIL_HOST_USER = 'ismatismoilov709@gmail.com'
-EMAIL_HOST_PASSWORD = 'yzcw nfuv uwhn owul'
+EMAIL_HOST_USER = config('EMAIL_HOST_USER')
+EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD')
 DEFAULT_FROM_EMAIL = 'Your Site Name <no-reply@yourdomain.com>'
 
 
 # Celery
-CELERY_BROKER_URL = 'redis://localhost:6379/0'
-CELERY_RESULT_BACKEND = 'redis://localhost:6379/0'
+CELERY_BROKER_URL = config('CELERY_BROKER_URL')
+CELERY_RESULT_BACKEND = config('CELERY_RESULT_BACKEND')
 CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_SERIALIZER = 'json'
